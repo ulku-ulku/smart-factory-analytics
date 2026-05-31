@@ -1,0 +1,78 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: fabrika_db
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-fabrika_user}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-fabrika_pass}
+      POSTGRES_DB: ${POSTGRES_DB:-akilli_fabrika}
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U fabrika_user -d akilli_fabrika"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: fabrika_api
+    environment:
+      DATABASE_URL: postgresql://fabrika_user:fabrika_pass@postgres:5432/akilli_fabrika
+      LOG_LEVEL: INFO
+    ports:
+      - "8000:8000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    volumes:
+      - ./models:/app/models
+      - ./logs:/app/logs
+
+  dashboard:
+    build:
+      context: .
+      dockerfile: Dockerfile.streamlit
+    container_name: fabrika_dashboard
+    environment:
+      API_BASE_URL: http://api:8000
+    ports:
+      - "8501:8501"
+    depends_on:
+      - api
+
+  seed:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: fabrika_seed
+    environment:
+      DATABASE_URL: postgresql://fabrika_user:fabrika_pass@postgres:5432/akilli_fabrika
+    depends_on:
+      postgres:
+        condition: service_healthy
+    command: python scripts/seed_data.py
+    profiles:
+      - seed
+
+  train:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: fabrika_train
+    environment:
+      DATABASE_URL: postgresql://fabrika_user:fabrika_pass@postgres:5432/akilli_fabrika
+    depends_on:
+      - seed
+    command: python scripts/train_model.py
+    volumes:
+      - ./models:/app/models
+    profiles:
+      - seed
+
+volumes:
+  postgres_data:

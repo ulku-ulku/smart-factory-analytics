@@ -1,0 +1,33 @@
+# Web Framework
+fastapi==0.115.6
+uvicorn[standard]==0.34.0
+python-multipart==0.0.20
+
+# Database
+sqlalchemy==2.0.36
+psycopg2-binary==2.9.10
+alembic==1.14.0
+
+# Data & Analytics
+pandas==2.2.3
+numpy==2.2.1
+scikit-learn==1.6.0
+joblib==1.4.2
+
+# Visualization
+plotly==5.24.1
+streamlit==1.41.1
+
+# PDF Report
+fpdf2==2.8.2
+
+# Configuration
+pydantic==2.10.4
+pydantic-settings==2.7.0
+python-dotenv==1.0.1
+
+# HTTP Client (Dashboard -> API)
+httpx==0.28.1
+
+# Utilities
+python-dateutil==2.9.0.post0
